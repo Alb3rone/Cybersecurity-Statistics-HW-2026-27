@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HMWK 8 – Correlation and linear regression</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="page-head">
+    <p class="eyebrow"><a href="index.html">Homework</a> · HMWK 8 · correlation and regression</p>
+    <h1>Correlation and linear regression</h1>
+    <p class="lead">
+      Correlation measures how close two variables are to a linear relation, and linear regression finds that relation.
+      The page derives the least squares line, computes both regression lines for a dataset of two variables, checks
+      that r is the geometric mean of the two regression coefficients, and proves that independence implies uncorrelation.
+    </p>
+  </header>
+
+  <main>
+    <section id="correlation">
+      <h2><span class="sec-num">1</span> Correlation</h2>
+      <p class="note">
+        For two random variables with finite variances the covariance is
+        <span class="math">Cov(X, Y) = E[(X − μₓ)(Y − μ_y)] = E[XY] − E[X]·E[Y]</span>, and the correlation coefficient is
+        <span class="math">ρ = Cov(X, Y) / (σₓ·σ_y)</span>. For n pairs (xᵢ, yᵢ), with
+        <span class="math">Sₓₓ = Σ(xᵢ − x̄)²</span>, <span class="math">S_yy = Σ(yᵢ − ȳ)²</span> and
+        <span class="math">S_xy = Σ(xᵢ − x̄)(yᵢ − ȳ)</span>, the sample versions are
+        <span class="math">s_xy = S_xy/(n − 1)</span> and <span class="math">r = S_xy / √(Sₓₓ·S_yy)</span>.
+      </p>
+      <h3>Why −1 ≤ ρ ≤ 1</h3>
+      <p class="note">The standardized variables X/σₓ and Y/σ_y have variance 1 and covariance ρ, so for both signs</p>
+      <ol class="algo derivation">
+        <li><span class="math">0 ≤ Var(X/σₓ ± Y/σ_y) = 1 + 1 ± 2ρ = 2(1 ± ρ)</span></li>
+        <li>with + this gives <span class="math">ρ ≥ −1</span>, with − it gives <span class="math">ρ ≤ 1</span></li>
+        <li><span class="math"><strong>|ρ| = 1</strong></span> exactly when one of the two variances is 0, that is when <span class="math">X/σₓ ± Y/σ_y</span> is constant: Y is a linear function of X with probability 1</li>
+      </ol>
+      <p class="note">The same argument with the empirical distribution of the n pairs gives −1 ≤ r ≤ 1.</p>
+      <h3>Properties</h3>
+      <ul class="why-list">
+        <li><strong>Symmetric</strong>: <span class="math">ρ(X, Y) = ρ(Y, X)</span>.</li>
+        <li><strong>Without units</strong>: for <span class="math">U = α + βX</span> and <span class="math">V = γ + δY</span> with βδ &gt; 0, <span class="math">ρ(U, V) = ρ(X, Y)</span>; with βδ &lt; 0 only the sign changes.</li>
+        <li><strong>Only linear</strong>: ρ measures how well the points follow a straight line, not dependence in general. A strong nonlinear relation can give ρ ≈ 0, and one extreme point can create or destroy a large r.</li>
+      </ul>
+
+      <h3>A dataset of two variables</h3>
+      <p class="note">
+        The four datasets of Anscombe's quartet (1973) have 11 pairs each. Any other dataset can be pasted as one pair
+        x, y per line.
+      </p>
+      <form id="data-form" class="param-form" novalidate>
+        <label for="in-dataset" class="wide-field"><span class="lbl">dataset</span> <span class="hint">pairs (x, y)</span>
+          <select id="in-dataset">
+            <option value="I">Anscombe I</option>
+            <option value="II">Anscombe II</option>
+            <option value="III">Anscombe III</option>
+            <option value="IV">Anscombe IV</option>
+            <option value="custom">custom data</option>
+          </select>
+        </label>
+        <label id="pairs-field" for="in-pairs" class="wide-field" hidden><span class="lbl">pairs</span> <span class="hint">one pair per line: x, y</span>
+          <textarea id="in-pairs" rows="8">1, 2.1
+2, 3.9
+3, 6.2
+4, 7.8
+5, 10.1
+6, 12.2
+7, 13.8
+8, 16.1</textarea>
+        </label>
+        <button type="submit">Compute</button>
+      </form>
+      <p id="data-error" class="error" role="alert" hidden></p>
+      <div id="data-stats" class="table-wrap"></div>
+      <div id="scatter"></div>
+      <h3>The four datasets of the quartet</h3>
+      <div id="quartet" class="table-wrap"></div>
+      <p class="finding">
+        The four datasets have the same means, the same variances and the same r ≈ 0.816, but the scatter plots are
+        completely different: I is a noisy straight line, II lies on a parabola, III lies on a straight line
+        except for one outlier, and in IV x is always 8 except for a single point, which alone produces the whole
+        correlation. r is the same number in four different situations: it describes only the linear part of the
+        relation, so the data must always be plotted.
+      </p>
+    </section>
+
+
+  </main>
+
+  <script src="js/hw1/charts.js"></script>
+  <script src="js/hw4/plot.js"></script>
+  <script src="js/hw9/common.js"></script>
+  <script src="js/hw9/data.js"></script>
+
+  <footer class="page-foot">
+    <p>Statistics in Cybersecurity · Sapienza University of Rome · 2026/27</p>
+  </footer>
+</body>
+</html>

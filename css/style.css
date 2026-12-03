@@ -103,6 +103,7 @@ section h2 { margin: 0 0 12px; font-size: 1.25rem; display: flex; gap: 10px; ali
   align-items: end;
 }
 .param-form label { display: grid; gap: 2px; font-family: var(--font-mono); font-weight: 600; }
+.param-form label[hidden] { display: none; }
 .hint { font-family: var(--font-body); font-weight: 400; font-size: 0.75rem; color: var(--ink-3); }
 input, select {
   font: inherit;
@@ -396,6 +397,9 @@ textarea:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px
 .chart .line.guide { stroke: var(--accent-2); stroke-width: 2; stroke-dasharray: 6 4; }
 .chart .line.mean { stroke: var(--ink); stroke-width: 2; }
 .chart .line.normal { stroke: var(--accent-2); stroke-width: 2.5; }
+.chart .pt { fill-opacity: 0.85; }
+.chart .line.reg-yx { stroke: var(--accent-2); stroke-width: 2; }
+.chart .line.reg-xy { stroke: var(--c-gen); stroke-width: 2; stroke-dasharray: 6 4; }
 .sw.path { background: var(--accent); }
 .sw.guide { background: var(--accent-2); }
 .sw.mean { background: var(--ink); }
@@ -412,6 +416,6 @@ textarea:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px
 .derivation { margin-bottom: 16px; }
 .derivation li { overflow-wrap: anywhere; }
 #welford-form, #sample-form { margin-bottom: 16px; }
-#welford th, #sampling th, #repeat th, #integrals th, #convergence th, #pathological th, #normal th, #methods th, #efficiency th, #data th, #test th, #conclusions th, #modes th, #sqrtn th, #examples th { text-transform: none; letter-spacing: 0; font-size: 0.8rem; }
+#welford th, #sampling th, #repeat th, #integrals th, #convergence th, #pathological th, #normal th, #methods th, #efficiency th, #data th, #test th, #conclusions th, #modes th, #sqrtn th, #examples th, #correlation th, #regression th, #independence th { text-transform: none; letter-spacing: 0; font-size: 0.8rem; }
 #data-form { margin-bottom: 8px; }
 #conv-form, #alert-form { margin-bottom: 16px; }
