@@ -84,6 +84,56 @@
       </p>
     </section>
 
+    <section id="regression">
+      <h2><span class="sec-num">2</span> Linear regression</h2>
+      <p class="note">
+        The regression line of y on x is the line <span class="math">y = a + b·x</span> that minimizes the sum of the squared
+        vertical distances <span class="math">S(a, b) = Σ(yᵢ − a − b·xᵢ)²</span>, assuming the xᵢ are not all equal (Sₓₓ &gt; 0).
+      </p>
+      <h3>Solving for a and b</h3>
+      <p class="note">
+        Write <span class="math">yᵢ − a − b·xᵢ = (yᵢ − ȳ) − b·(xᵢ − x̄) + c</span> with
+        <span class="math">c = ȳ − a − b·x̄</span>, and use <span class="math">Σ(xᵢ − x̄) = Σ(yᵢ − ȳ) = 0</span>:
+      </p>
+      <ol class="algo derivation">
+        <li><span class="math">S(a, b) = Σ[(yᵢ − ȳ) − b·(xᵢ − x̄)]² + 2c·Σ[(yᵢ − ȳ) − b·(xᵢ − x̄)] + n·c²</span></li>
+        <li><span class="math">S(a, b) = S_yy − 2b·S_xy + b²·Sₓₓ + n·c²</span>, since the middle sum is 0</li>
+        <li>completing the square in b: <span class="math">S_yy − 2b·S_xy + b²·Sₓₓ = Sₓₓ·(b − S_xy/Sₓₓ)² + S_yy − S_xy²/Sₓₓ</span></li>
+        <li><span class="math">S(a, b) = Sₓₓ·(b − S_xy/Sₓₓ)² + n·(ȳ − a − b·x̄)² + S_yy·(1 − r²)</span></li>
+        <li>the last term does not depend on a and b, and the first two are squares, both 0 only at <span class="math"><strong>b = S_xy/Sₓₓ</strong></span> and <span class="math"><strong>a = ȳ − b·x̄</strong></span></li>
+      </ol>
+      <p class="note">
+        So the minimum is unique and equals <span class="math">SSE = S_yy·(1 − r²)</span>. Setting the partial derivatives of
+        S to 0 gives the same solution through the normal equations <span class="math">Σ(yᵢ − a − b·xᵢ) = 0</span> and
+        <span class="math">Σxᵢ·(yᵢ − a − b·xᵢ) = 0</span>: the residuals have mean 0 and are uncorrelated with x. Since
+        a = ȳ − b·x̄, the line always passes through (x̄, ȳ).
+      </p>
+      <h3>The two regression lines</h3>
+      <p class="note">
+        Exchanging the roles of the variables, the regression line of x on y, <span class="math">x = a′ + b′·y</span>, minimizes
+        the horizontal distances <span class="math">Σ(xᵢ − a′ − b′·yᵢ)²</span> and has <span class="math">b′ = S_xy/S_yy</span>,
+        <span class="math">a′ = x̄ − b′·ȳ</span>. It is a different line: it predicts x from y. Both lines are computed below
+        for the dataset chosen in section 1.
+      </p>
+      <div id="reg-lines" class="table-wrap"></div>
+      <h3>r is the geometric mean of b and b′</h3>
+      <ol class="algo derivation">
+        <li><span class="math">b·b′ = (S_xy/Sₓₓ)·(S_xy/S_yy) = S_xy²/(Sₓₓ·S_yy) = r²</span></li>
+        <li>b, b′ and r all have the sign of S_xy, hence <span class="math"><strong>r = sign(b)·√(b·b′)</strong></span></li>
+      </ol>
+      <div id="reg-check" class="table-wrap"></div>
+      <h3>Relationship between correlation and regression</h3>
+      <ul class="why-list">
+        <li><strong>The slope is r in the units of the data</strong>: <span class="math">b = r·s_y/sₓ</span> and <span class="math">b′ = r·sₓ/s_y</span>. In standard units, <span class="math">z_y = r·zₓ</span>: a value k standard deviations from the mean of x predicts a y only |r|·k standard deviations from its mean, which is the regression toward the mean.</li>
+        <li><strong>r² is the explained fraction</strong>: <span class="math">R² = 1 − SSE/S_yy = r²</span>, the share of the variability of y accounted for by the line.</li>
+        <li><strong>The angle between the lines</strong>: in the (x, y) plane the line of x on y has slope <span class="math">1/b′ = b/r²</span>, so the two lines coincide only when r² = 1, become flatter and steeper as |r| decreases, and for r = 0 are the perpendicular lines y = ȳ and x = x̄.</li>
+      </ul>
+      <p class="finding">
+        All four Anscombe datasets give y = 3.00 + 0.500·x and x = −1.00 + 1.333·y: 0.500 × 1.333 ≈ 0.667 = r², and
+        √0.667 ≈ 0.816 = r, with an angle of about 10° between the two lines. Regression, like correlation, only sees the
+        linear part of the data, and in datasets III and IV a single point moves both lines.
+      </p>
+    </section>
 
   </main>
 
@@ -91,6 +141,7 @@
   <script src="js/hw4/plot.js"></script>
   <script src="js/hw9/common.js"></script>
   <script src="js/hw9/data.js"></script>
+  <script src="js/hw9/regression.js"></script>
 
   <footer class="page-foot">
     <p>Statistics in Cybersecurity · Sapienza University of Rome · 2026/27</p>
