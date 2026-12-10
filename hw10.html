@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HMWK 9 – Poisson process and parabolic regression</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="page-head">
+    <p class="eyebrow"><a href="index.html">Homework</a> · HMWK 9 · Poisson process and R²</p>
+    <h1>Poisson process and parabolic regression</h1>
+    <p class="lead">
+      Exercise 1 simulates a Poisson process of rate λ, compares the empirical distributions of the interarrival and
+      arrival times with the exponential and Gamma laws, and proves both results. Exercise 2 fits a parabola by least
+      squares and studies how its coefficient of determination R² differs from the linear case and when it equals r².
+    </p>
+  </header>
+
+  <main>
+    <section id="poisson">
+      <h2><span class="sec-num">1</span> Simulating a Poisson process</h2>
+      <p class="note">
+        A Poisson process of rate λ &gt; 0 is a counting process N(t), the number of events in [0, t], with
+        <span class="math">N(0) = 0</span>, independent increments, and <span class="math">N(s + t) − N(s) ~ Poisson(λt)</span>
+        for all s, t ≥ 0. In security it models events that arrive independently at a constant average rate, such as
+        login attempts or alerts. The arrival times are <span class="math">S₁ &lt; S₂ &lt; …</span>, and the interarrival times are
+        <span class="math">T₁ = S₁</span>, <span class="math">Tᵢ = Sᵢ − Sᵢ₋₁</span>.
+      </p>
+      <p class="note">
+        The simulation uses only this counting definition. Time is divided into slots of length Δ, and in each slot an
+        event occurs independently with probability λΔ. The number of events in an interval of length t is then
+        Binomial(t/Δ, λΔ), which tends to Poisson(λt) as Δ → 0 (law of rare events), and increments on disjoint
+        intervals are independent. Each of the m runs continues until the 10th arrival, and the exponential and Gamma laws
+        are never used to generate the data.
+      </p>
+      <form id="poisson-form" class="param-form" novalidate>
+        <label for="in-lambda"><span class="lbl">λ</span> <span class="hint">events per unit of time</span>
+          <input id="in-lambda" type="number" min="0.1" max="100" step="0.1" value="2">
+        </label>
+        <label for="in-dt"><span class="lbl">Δ</span> <span class="hint">slot length (λΔ ≤ 0.05)</span>
+          <input id="in-dt" type="number" min="0.0001" step="0.0001" value="0.001">
+        </label>
+        <label for="in-runs"><span class="lbl">m</span> <span class="hint">runs (100–5000)</span>
+          <input id="in-runs" type="number" min="100" max="5000" step="100" value="2000">
+        </label>
+        <label for="in-k"><span class="lbl">k</span> <span class="hint">arrival in the chart (1–10)</span>
+          <input id="in-k" type="number" min="1" max="10" step="1" value="3">
+        </label>
+        <button type="submit">Simulate</button>
+      </form>
+      <p id="poisson-error" class="error" role="alert" hidden></p>
+      <div id="poisson-table" class="table-wrap"></div>
+      <div class="chart-grid">
+        <div id="chart-gap"></div>
+        <div id="chart-arrival"></div>
+      </div>
+      <p class="note">
+        D is the Kolmogorov–Smirnov distance <span class="math">supₜ |Fₙ(t) − F(t)|</span> between the empirical and the
+        theoretical CDF, and 1.36/√N is its 5% critical value for N observations. The interarrival row pools
+        T₁, …, T₁₀ of every run.
+      </p>
+      <p class="finding">
+        The histograms follow the theoretical densities, and the simulated means and variances agree with 1/λ, 1/λ², k/λ
+        and k/λ² within a few percent. D is of the order of 1.36/√N, usually below it: exceeding it in some runs is
+        expected, since it happens 5% of the time even when the model is exact. The interarrival times look exponential
+        and the k-th arrival time looks Gamma(k, λ), skewed for small k and more and more symmetric as k grows, even though
+        the simulation only produced independent events in small slots.
+      </p>
+    </section>
+
+    <section id="proofs">
+      <h2><span class="sec-num">2</span> Proofs of the theoretical distributions</h2>
+      <h3>The interarrival times are i.i.d. Exponential(λ)</h3>
+      <ol class="algo derivation">
+        <li>the first arrival is after t exactly when there is no event in [0, t]: <span class="math">P(T₁ &gt; t) = P(N(t) = 0) = e^(−λt)</span></li>
+        <li>so <span class="math">F(t) = 1 − e^(−λt)</span> and <span class="math"><strong>f(t) = λe^(−λt)</strong></span>, t ≥ 0: T₁ ~ Exp(λ)</li>
+        <li>given T₁ = t₁, …, Tₙ = tₙ, the n-th arrival is at s = t₁ + … + tₙ, and <span class="math">Tₙ₊₁ &gt; t</span> means no event in (s, s + t]</li>
+        <li>this depends only on the increment <span class="math">N(s + t) − N(s)</span>, which is independent of what happened in [0, s] and is Poisson(λt): <span class="math">P(Tₙ₊₁ &gt; t | T₁ = t₁, …, Tₙ = tₙ) = e^(−λt)</span></li>
+        <li>the conditional law does not depend on t₁, …, tₙ, so <span class="math"><strong>Tₙ₊₁ is independent of T₁, …, Tₙ and Exp(λ)</strong></span></li>
+      </ol>
+      <p class="note">
+        Integrating by parts, <span class="math">E[T] = ∫₀^∞ t·λe^(−λt) dt = 1/λ</span> and <span class="math">E[T²] = 2/λ²</span>, so
+        <span class="math">Var(T) = 1/λ²</span>. The exponential law is memoryless,
+        <span class="math">P(T &gt; s + t | T &gt; s) = e^(−λ(s+t))/e^(−λs) = P(T &gt; t)</span>: the time already waited does not change the
+        remaining wait.
+      </p>
+      <h3>The arrival times are Gamma(n, λ)</h3>
+      <p class="note">
+        <span class="math">Sₙ = T₁ + … + Tₙ</span> is a sum of independent exponentials, so its density is a convolution. By
+        induction on n, assume <span class="math">f_Sₙ(s) = λⁿ·sⁿ⁻¹·e^(−λs)/(n − 1)!</span>, true for n = 1. Then
+      </p>
+      <ol class="algo derivation">
+        <li><span class="math">f_Sₙ₊₁(t) = ∫₀ᵗ f_Sₙ(s)·λe^(−λ(t−s)) ds</span>, since Sₙ₊₁ = Sₙ + Tₙ₊₁ with Tₙ₊₁ independent of Sₙ</li>
+        <li><span class="math">= ∫₀ᵗ λⁿ·sⁿ⁻¹·e^(−λs)/(n − 1)! · λe^(−λt)·e^(λs) ds = λⁿ⁺¹·e^(−λt)/(n − 1)! · ∫₀ᵗ sⁿ⁻¹ ds</span></li>
+        <li><span class="math"><strong>f_Sₙ₊₁(t) = λⁿ⁺¹·tⁿ·e^(−λt)/n!</strong></span>, the Gamma(n + 1, λ) density</li>
+      </ol>
+      <p class="note">
+        By linearity and independence, <span class="math">E[Sₙ] = n/λ</span> and <span class="math">Var(Sₙ) = n/λ²</span>. The CDF used for
+        D follows from the counting definition as well: the n-th arrival is before t exactly when there are at least n events
+        in [0, t], so <span class="math">P(Sₙ ≤ t) = P(N(t) ≥ n) = 1 − Σⱼ₌₀ⁿ⁻¹ e^(−λt)(λt)ʲ/j!</span>, whose derivative is again
+        the Gamma density.
+      </p>
+    </section>
+
+    <section id="parabola">
+      <h2><span class="sec-num">3</span> Regression with a parabola</h2>
+      <p class="note">
+        The least squares parabola <span class="math">y = a + b·x + c·x²</span> minimizes
+        <span class="math">S(a, b, c) = Σ(yᵢ − a − b·xᵢ − c·xᵢ²)²</span>. With residuals
+        <span class="math">eᵢ = yᵢ − a − b·xᵢ − c·xᵢ²</span>, the three partial derivatives are −2Σeᵢ, −2Σxᵢeᵢ and −2Σxᵢ²eᵢ, and
+        setting them to 0 gives the normal equations:
+      </p>
+      <ol class="algo derivation">
+        <li><span class="math">a·n + b·Σxᵢ + c·Σxᵢ² = Σyᵢ</span></li>
+        <li><span class="math">a·Σxᵢ + b·Σxᵢ² + c·Σxᵢ³ = Σxᵢyᵢ</span></li>
+        <li><span class="math">a·Σxᵢ² + b·Σxᵢ³ + c·Σxᵢ⁴ = Σxᵢ²yᵢ</span></li>
+      </ol>
+      <p class="note">
+        S is a quadratic function whose Hessian is 2 times the matrix of this system, the Gram matrix of the vectors
+        1 = (1, …, 1), x = (xᵢ) and x² = (xᵢ²). It is positive definite when the three vectors are linearly independent,
+        that is when the xᵢ take at least 3 different values, since a nonzero polynomial of degree at most 2 has at most two
+        roots. Then S is strictly convex and the solution of the system is the unique minimum. The page solves it with x
+        centered at x̄ for numerical stability and converts back. The straight line is the special case c = 0, with only the
+        first two equations.
+      </p>
+      <form id="fit-form" class="param-form" novalidate>
+        <label for="in-fit-data" class="wide-field"><span class="lbl">dataset</span> <span class="hint">pairs (x, y)</span>
+          <select id="in-fit-data">
+            <option value="I">Anscombe I</option>
+            <option value="II">Anscombe II</option>
+            <option value="III">Anscombe III</option>
+            <option value="custom">custom data</option>
+          </select>
+        </label>
+        <label id="fit-pairs-field" for="in-fit-pairs" class="wide-field" hidden><span class="lbl">pairs</span> <span class="hint">one pair per line: x, y</span>
+          <textarea id="in-fit-pairs" rows="6">1, 1
+2, 0
+3, 4
+4, 8
+5, 7</textarea>
+        </label>
+        <button type="submit">Fit</button>
+      </form>
+      <p id="fit-error" class="error" role="alert" hidden></p>
+      <div id="fit-table" class="table-wrap"></div>
+      <div id="fit-chart"></div>
+      <div id="fit-check" class="table-wrap"></div>
+      <p class="finding">
+        For Anscombe II the points lie on a parabola: R² goes from 0.666 for the line to 1.000. For I and III the
+        parabola raises R² only to about 0.69, and its adjusted R² is lower than the line's (0.61 against 0.63): the gain
+        is what any extra term gives. The custom data are built so that the line residuals are orthogonal to x²: ĉ = 0,
+        the two fits coincide and R² = r(x, y)².
+      </p>
+    </section>
+
+    <section id="r2">
+      <h2><span class="sec-num">4</span> The coefficient of determination</h2>
+      <p class="note">
+        For a fit ŷᵢ with residuals eᵢ = yᵢ − ŷᵢ, <span class="math">R² = 1 − SSE/SST</span>, with
+        <span class="math">SSE = Σeᵢ²</span> and <span class="math">SST = Σ(yᵢ − ȳ)²</span>. Both models contain the constant term, so
+        their normal equations include Σeᵢ = 0 and make e orthogonal to every vector of the model, hence to ŷ − ȳ:
+      </p>
+      <ol class="algo derivation">
+        <li><span class="math">SST = Σ(ŷᵢ − ȳ + eᵢ)² = Σ(ŷᵢ − ȳ)² + 2Σ(ŷᵢ − ȳ)eᵢ + Σeᵢ² = SSR + SSE</span>, with the middle sum 0</li>
+        <li><span class="math">R² = SSR/SST</span> lies in [0, 1] and is the fraction of the variability of y explained by the fit</li>
+        <li>the mean of the ŷᵢ is ȳ, and <span class="math">Σ(yᵢ − ȳ)(ŷᵢ − ȳ) = Σ(ŷᵢ − ȳ + eᵢ)(ŷᵢ − ȳ) = SSR</span></li>
+        <li><span class="math"><strong>r(y, ŷ)² = SSR²/(SST·SSR) = SSR/SST = R²</strong></span>: for both models R² is the squared correlation between the data and the fitted values</li>
+      </ol>
+      <h3>Line and parabola</h3>
+      <ul class="why-list">
+        <li><strong>Line</strong>: for b ≠ 0, ŷ = a + b·x is an increasing or decreasing linear function of x, and the correlation does not change under such transformations up to the sign, so <span class="math">R² = r(y, ŷ)² = r(x, y)²</span>, as found in HMWK 8 from SSE = S_yy·(1 − r²).</li>
+        <li><strong>Parabola</strong>: ŷ = a + b·x + c·x² is not a linear function of x, so R² = r(y, ŷ)² is in general not r(x, y)². Since the line is a parabola with c = 0, the parabola minimizes over a larger set: <span class="math">SSE_parabola ≤ SSE_line</span>, hence <span class="math">R²_parabola ≥ r(x, y)²</span>.</li>
+      </ul>
+      <h3>When R² of the parabola equals r²</h3>
+      <ol class="algo derivation">
+        <li><span class="math">R²_parabola = r(x, y)²</span> exactly when <span class="math">SSE_parabola = SSE_line</span>, that is when the least squares line is also a best parabola</li>
+        <li>the best parabola is unique (at least 3 different xᵢ), so this happens exactly when <span class="math"><strong>ĉ = 0</strong></span></li>
+        <li>the line already satisfies the first two normal equations, so ĉ = 0 exactly when it satisfies the third: <span class="math"><strong>Σxᵢ²·eᵢ = 0</strong></span> for the line residuals eᵢ</li>
+      </ol>
+      <p class="note">
+        So R² coincides with r² when the residuals of the straight line are orthogonal to x² (equivalently, since they have
+        mean 0, uncorrelated with x²): the line leaves no quadratic pattern. This holds when the points lie exactly on a
+        line (both values are 1), and otherwise only by construction, as in the custom data above. With real data ĉ is
+        almost never exactly 0, so R² of the parabola is almost always strictly larger.
+      </p>
+      <h3>Differences from the linear case</h3>
+      <ul class="why-list">
+        <li><strong>No sign and no symmetry</strong>: r² comes from r, which has a sign and is the same for x on y and y on x. R² of the parabola is only a squared correlation between y and ŷ, and fitting x as a parabola in y would give a different value.</li>
+        <li><strong>It never decreases</strong>: adding x² cannot raise SSE, so a higher R² alone does not show that the parabola is better. The adjusted <span class="math">R²_adj = 1 − (1 − R²)·(n − 1)/(n − p − 1)</span>, with p = 1 for the line and p = 2 for the parabola, charges for the extra coefficient and can decrease, as for Anscombe I and III.</li>
+        <li><strong>It sees nonlinear dependence</strong>: in the HMWK 8 example X ∈ {−1, 0, 1} uniform and Y = X², r(X, Y) = 0, so the line has R² = 0, while the parabola Y = X² fits exactly with R² = 1.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="js/hw1/charts.js"></script>
+  <script src="js/hw4/plot.js"></script>
+  <script src="js/hw10/common.js"></script>
+  <script src="js/hw10/poisson.js"></script>
+  <script src="js/hw10/parabola.js"></script>
+
+  <footer class="page-foot">
+    <p>Statistics in Cybersecurity · Sapienza University of Rome · 2026/27</p>
+  </footer>
+</body>
+</html>
