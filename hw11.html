@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HMWK 10 – Diffusions, Poisson limit of the multinomial, Markov and Chebyshev</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="page-head">
+    <p class="eyebrow"><a href="index.html">Homework</a> · HMWK 10 · diffusions, Poisson limit and inequalities</p>
+    <h1>GBM, Ornstein–Uhlenbeck, the Poisson limit and Markov's inequality</h1>
+    <p class="lead">
+      The random walk of HMWK 3 is turned into Brownian motion and then into two diffusions, geometric Brownian motion
+      and the mean-reverting Ornstein–Uhlenbeck process, whose trajectories are compared. The page then shows that the
+      multinomial distribution tends to independent Poisson laws as n → ∞ with λ fixed, and proves Markov's and
+      Chebyshev's inequalities for discrete and continuous distributions.
+    </p>
+  </header>
+
+  <main>
+    <section id="diffusions">
+      <h2><span class="sec-num">1</span> Geometric Brownian motion and Ornstein–Uhlenbeck</h2>
+      <p class="note">
+        The simulation of HMWK 3 summed independent Rademacher steps <span class="math">ξᵢ = ±1</span>. Here [0, T] is
+        divided into n steps of length <span class="math">Δt = T/n</span> and each step is rescaled to
+        <span class="math">ΔW = ξᵢ·√Δt</span>, with mean 0 and variance Δt. After k steps <span class="math">W(kΔt) = √Δt·(ξ₁ + … + ξₖ)</span>
+        has mean 0 and variance kΔt = t, independent increments, and by the Central Limit Theorem it is approximately
+        N(0, t): as Δt → 0 the random walk becomes Brownian motion. The same steps ΔW drive both processes below.
+      </p>
+      <h3>Geometric Brownian motion</h3>
+      <p class="note">
+        <span class="math">dSₜ = μ·Sₜ dt + σ·Sₜ dWₜ</span>: the relative change dS/S has drift μ and volatility σ, so the
+        noise is proportional to the current level. By Itô's formula <span class="math">d(ln Sₜ) = (μ − σ²/2) dt + σ dWₜ</span>, hence
+      </p>
+      <ol class="algo derivation">
+        <li><span class="math"><strong>Sₜ = x₀·exp((μ − σ²/2)·t + σ·Wₜ)</strong></span>, computed from the simulated W, so ln Sₜ ~ N(ln x₀ + (μ − σ²/2)t, σ²t)</li>
+        <li><span class="math">E[Sₜ] = x₀·e^(μt)</span> and <span class="math">Var(Sₜ) = x₀²·e^(2μt)·(e^(σ²t) − 1)</span>, from <span class="math">E[e^(σWₜ)] = e^(σ²t/2)</span></li>
+        <li>the 95% band is <span class="math">x₀·exp((μ − σ²/2)t ± 1.96·σ√t)</span>: Sₜ is lognormal, always positive and skewed upwards</li>
+      </ol>
+      <h3>Ornstein–Uhlenbeck</h3>
+      <p class="note">
+        <span class="math">dXₜ = θ·(ν − Xₜ) dt + σ_OU dWₜ</span>: the drift pulls X toward the long-run mean ν with strength θ,
+        and the noise does not depend on the level. It is simulated with the Euler–Maruyama step
+        <span class="math">Xₖ₊₁ = Xₖ + θ·(ν − Xₖ)·Δt + σ_OU·ΔW</span>. Since <span class="math">d(e^(θt)Xₜ) = θν·e^(θt) dt + σ_OU·e^(θt) dWₜ</span>,
+      </p>
+      <ol class="algo derivation">
+        <li><span class="math"><strong>Xₜ = ν + (x₀ − ν)·e^(−θt) + σ_OU·∫₀ᵗ e^(−θ(t−s)) dWₛ</strong></span></li>
+        <li><span class="math">E[Xₜ] = ν + (x₀ − ν)·e^(−θt)</span> and, by the Itô isometry, <span class="math">Var(Xₜ) = σ_OU²·(1 − e^(−2θt))/(2θ)</span></li>
+        <li>as t → ∞, <span class="math">Xₜ → N(ν, σ_OU²/(2θ))</span> in distribution: the start is forgotten at rate θ and the variance stays bounded</li>
+      </ol>
+      <form id="proc-form" class="param-form" novalidate>
+        <label for="in-x0"><span class="lbl">x₀</span> <span class="hint">starting value</span>
+          <input id="in-x0" type="number" min="1" step="1" value="100">
+        </label>
+        <label for="in-T"><span class="lbl">T</span> <span class="hint">time horizon</span>
+          <input id="in-T" type="number" min="1" max="100" step="1" value="10">
+        </label>
+        <label for="in-steps"><span class="lbl">n</span> <span class="hint">steps (10–5000)</span>
+          <input id="in-steps" type="number" min="10" max="5000" step="10" value="1000">
+        </label>
+        <label for="in-paths"><span class="lbl">m</span> <span class="hint">paths (100–5000)</span>
+          <input id="in-paths" type="number" min="100" max="5000" step="100" value="2000">
+        </label>
+        <label for="in-mu"><span class="lbl">μ</span> <span class="hint">GBM drift</span>
+          <input id="in-mu" type="number" min="-1" max="1" step="0.01" value="0.05">
+        </label>
+        <label for="in-sigma"><span class="lbl">σ</span> <span class="hint">GBM volatility</span>
+          <input id="in-sigma" type="number" min="0.01" max="1" step="0.01" value="0.2">
+        </label>
+        <label for="in-theta"><span class="lbl">θ</span> <span class="hint">OU reversion speed</span>
+          <input id="in-theta" type="number" min="0.01" step="0.1" value="0.5">
+        </label>
+        <label for="in-level"><span class="lbl">ν</span> <span class="hint">OU long-run mean</span>
+          <input id="in-level" type="number" step="1" value="120">
+        </label>
+        <label for="in-sigma-ou"><span class="lbl">σ_OU</span> <span class="hint">OU volatility</span>
+          <input id="in-sigma-ou" type="number" min="0.1" step="1" value="10">
+        </label>
+        <button type="submit">Simulate</button>
+      </form>
+      <p id="proc-error" class="error" role="alert" hidden></p>
+      <div id="ch-gbm"></div>
+      <div id="ch-ou"></div>
+      <div id="proc-table" class="table-wrap"></div>
+      <p class="finding">
+        Both processes start at x₀ and are driven by the same noise, but they behave in opposite ways. The GBM fan keeps
+        widening, its standard deviation grows exponentially, and the upper paths run far above the mean while the lower
+        ones flatten toward 0 without reaching it: the distribution is lognormal and the minimum stays positive. The OU paths
+        are pulled to the long-run mean ν within a few multiples of 1/θ, after which the band stops growing at
+        ±1.96·σ_OU/√(2θ) and the trajectories keep oscillating around ν. GBM suits quantities that grow multiplicatively
+        and cannot be negative, OU quantities that fluctuate around a stable level.
+      </p>
+    </section>
+
+
+  </main>
+
+  <script src="js/hw1/charts.js"></script>
+  <script src="js/hw4/plot.js"></script>
+  <script src="js/hw11/common.js"></script>
+  <script src="js/hw11/processes.js"></script>
+
+  <footer class="page-foot">
+    <p>Statistics in Cybersecurity · Sapienza University of Rome · 2026/27</p>
+  </footer>
+</body>
+</html>
