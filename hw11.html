@@ -137,6 +137,48 @@
       </p>
     </section>
 
+    <section id="inequalities">
+      <h2><span class="sec-num">3</span> Markov's and Chebyshev's inequalities</h2>
+      <h3>Markov's inequality</h3>
+      <p class="note">If <span class="math">X ≥ 0</span> and a &gt; 0, then <span class="math"><strong>P(X ≥ a) ≤ E[X]/a</strong></span>.</p>
+      <ul class="why-list">
+        <li><strong>Discrete case</strong>, with values xᵢ ≥ 0 and probabilities pᵢ: dropping the terms with xᵢ &lt; a, which are ≥ 0, and then using xᵢ ≥ a in the rest, <span class="math">E[X] = Σᵢ xᵢpᵢ ≥ Σ_{xᵢ ≥ a} xᵢpᵢ ≥ a·Σ_{xᵢ ≥ a} pᵢ = a·P(X ≥ a)</span>.</li>
+        <li><strong>Continuous case</strong>, with density f on [0, ∞): the same two steps with integrals, <span class="math">E[X] = ∫₀^∞ x·f(x) dx ≥ ∫ₐ^∞ x·f(x) dx ≥ a·∫ₐ^∞ f(x) dx = a·P(X ≥ a)</span>.</li>
+        <li><strong>Any distribution</strong>: <span class="math">a·1{X ≥ a} ≤ X</span> holds for every outcome (both sides are 0 ≤ X when X &lt; a, and a ≤ X otherwise), and taking expectations gives <span class="math">a·P(X ≥ a) ≤ E[X]</span>. Both cases above are this argument written with sums and integrals.</li>
+      </ul>
+      <h3>Chebyshev's inequality</h3>
+      <p class="note">If X has mean μ and finite variance σ², then for every k &gt; 0, <span class="math"><strong>P(|X − μ| ≥ kσ) ≤ 1/k²</strong></span>.</p>
+      <ol class="algo derivation">
+        <li><span class="math">Y = (X − μ)²</span> is nonnegative with <span class="math">E[Y] = σ²</span>, and <span class="math">|X − μ| ≥ kσ</span> exactly when <span class="math">Y ≥ k²σ²</span></li>
+        <li>Markov's inequality for Y with a = k²σ²: <span class="math">P(|X − μ| ≥ kσ) = P(Y ≥ k²σ²) ≤ σ²/(k²σ²) = 1/k²</span></li>
+      </ol>
+      <p class="note">
+        In the discrete and continuous cases this is the direct computation
+        <span class="math">σ² = Σᵢ (xᵢ − μ)²pᵢ ≥ Σ_{|xᵢ−μ| ≥ kσ} (xᵢ − μ)²pᵢ ≥ k²σ²·P(|X − μ| ≥ kσ)</span>, and the same with
+        <span class="math">∫ (x − μ)² f(x) dx</span>. Neither inequality uses the shape of the distribution: they hold for all of them,
+        and they cannot be improved without more information, because some distributions reach equality.
+      </p>
+      <h3>How tight the bounds are</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">distribution</th><th scope="col">P(X ≥ 2μ)</th><th scope="col">P(X ≥ 3μ)</th><th scope="col">P(|X − μ| ≥ 2σ)</th><th scope="col">P(|X − μ| ≥ 3σ)</th></tr></thead>
+          <tbody>
+            <tr><td>bound</td><td class="num">0.5000</td><td class="num">0.3333</td><td class="num">0.2500</td><td class="num">0.1111</td></tr>
+            <tr><td>Exponential(1)</td><td class="num">0.1353</td><td class="num">0.0498</td><td class="num">0.0498</td><td class="num">0.0183</td></tr>
+            <tr><td>Poisson(4)</td><td class="num">0.0511</td><td class="num">0.0009</td><td class="num">0.0694</td><td class="num">0.0081</td></tr>
+            <tr><td>Uniform(0, 1)</td><td class="num">0.0000</td><td class="num">0.0000</td><td class="num">0.0000</td><td class="num">0.0000</td></tr>
+            <tr><td>Normal(μ, σ²)</td><td class="num">–</td><td class="num">–</td><td class="num">0.0455</td><td class="num">0.0027</td></tr>
+            <tr><td>extremal</td><td class="num">0.5000</td><td class="num">0.3333</td><td class="num">0.2500</td><td class="num">0.1111</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="finding">
+        For the usual distributions the true tails are far below the bounds, but the bounds are sharp. Markov's is reached
+        by X taking only the values 0 and a, with <span class="math">P(X = a) = E[X]/a</span>; Chebyshev's by
+        <span class="math">X = μ ± kσ</span> with probability 1/(2k²) each and X = μ otherwise. These distributions, a different one for each column, give the extremal row. Markov
+        needs X ≥ 0, so it does not apply to the normal distribution.
+      </p>
+    </section>
   </main>
 
   <script src="js/hw1/charts.js"></script>
