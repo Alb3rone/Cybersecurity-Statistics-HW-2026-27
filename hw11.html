@@ -93,6 +93,49 @@
       </p>
     </section>
 
+    <section id="multinomial">
+      <h2><span class="sec-num">2</span> The Poisson limit of the multinomial distribution</h2>
+      <p class="note">
+        n independent trials each fall in category j with probability pⱼ (j = 1, …, k) or in none of them with probability
+        <span class="math">1 − p₁ − … − pₖ</span>. The counts <span class="math">(N₁, …, Nₖ)</span> are multinomial. Let
+        <span class="math">pⱼ = λⱼ/n</span> with λ₁, …, λₖ fixed, <span class="math">Λ = λ₁ + … + λₖ</span> and
+        <span class="math">s = x₁ + … + xₖ</span>. For fixed x₁, …, xₖ and n ≥ s,
+      </p>
+      <ol class="algo derivation">
+        <li><span class="math">P(N₁ = x₁, …, Nₖ = xₖ) = n!/(x₁!⋯xₖ!·(n − s)!) · Πⱼ (λⱼ/n)^xⱼ · (1 − Λ/n)^(n−s)</span></li>
+        <li><span class="math">= [n(n − 1)⋯(n − s + 1)/nˢ] · Πⱼ λⱼ^xⱼ/xⱼ! · (1 − Λ/n)ⁿ · (1 − Λ/n)^(−s)</span></li>
+        <li>the first factor is a product of s terms <span class="math">(n − i)/n → 1</span>, <span class="math">(1 − Λ/n)ⁿ → e^(−Λ)</span> and <span class="math">(1 − Λ/n)^(−s) → 1</span></li>
+        <li><span class="math"><strong>P(N₁ = x₁, …, Nₖ = xₖ) → Πⱼ e^(−λⱼ)·λⱼ^xⱼ/xⱼ!</strong></span>, since <span class="math">e^(−Λ) = Πⱼ e^(−λⱼ)</span></li>
+      </ol>
+      <p class="note">
+        The limit is a product of Poisson(λⱼ) probabilities: the counts become independent Poisson variables. For k = 1
+        this is the Poisson limit of the Binomial(n, λ/n). The counts of a multinomial are negatively correlated, since
+        <span class="math">Cov(Nᵢ, Nⱼ) = −n·pᵢpⱼ = −λᵢλⱼ/n → 0</span>, which agrees with the independence of the limit. The
+        convergence holds for every point, so by Scheffé's lemma also in total variation,
+        <span class="math">d_TV = ½·Σ |P_multinomial(x) − P_Poisson(x)|</span>, computed below exactly for k = 3 on all
+        points where either probability is not negligible.
+      </p>
+      <form id="mult-form" class="param-form" novalidate>
+        <label for="in-l1"><span class="lbl">λ₁</span> <span class="hint">category 1</span>
+          <input id="in-l1" type="number" min="0.1" step="0.1" value="2">
+        </label>
+        <label for="in-l2"><span class="lbl">λ₂</span> <span class="hint">category 2</span>
+          <input id="in-l2" type="number" min="0.1" step="0.1" value="1">
+        </label>
+        <label for="in-l3"><span class="lbl">λ₃</span> <span class="hint">category 3 (sum ≤ 5)</span>
+          <input id="in-l3" type="number" min="0.1" step="0.1" value="0.5">
+        </label>
+        <button type="submit">Compute</button>
+      </form>
+      <p id="mult-error" class="error" role="alert" hidden></p>
+      <div id="mult-table" class="table-wrap"></div>
+      <div id="mult-chart"></div>
+      <p class="finding">
+        The distance to the product of Poisson laws falls like 1/n: n × distance is almost constant from n = 100 on, and
+        the correlation between N₁ and N₂ vanishes at the same rate. For n = 10 the binomial marginal is visibly narrower
+        than the Poisson, since its variance is λ(1 − λ/n) instead of λ, and for n = 100 the two are already close.
+      </p>
+    </section>
 
   </main>
 
@@ -100,6 +143,7 @@
   <script src="js/hw4/plot.js"></script>
   <script src="js/hw11/common.js"></script>
   <script src="js/hw11/processes.js"></script>
+  <script src="js/hw11/multinomial.js"></script>
 
   <footer class="page-foot">
     <p>Statistics in Cybersecurity · Sapienza University of Rome · 2026/27</p>
